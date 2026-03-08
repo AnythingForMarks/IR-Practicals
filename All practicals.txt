@@ -1,0 +1,453 @@
+All practicals
+# ============================================================
+# PRACTICAL 1 — Inverted Index + Document Retrieval
+# ============================================================
+def build_inverted_index(documents):
+    index = {}
+    for doc_id, text in documents.items():
+        words = text.lower().replace(".", "").split()
+        for word in words:
+            if word not in index:
+                index[word] = []
+            if doc_id not in index[word]:
+                index[word].append(doc_id)
+    return index
+
+def retrieve_documents(index, query):
+    terms = query.lower().split()
+    result = None
+    for term in terms:
+        docs = set(index.get(term, []))
+        result = docs if result is None else result & docs
+    return result if result else set()
+
+# Slip 1
+docs1 = {
+    "doc1": "The computer science students are appearing for practical examination.",
+    "doc2": "computer science practical examination will start tomorrow."
+}
+index1 = build_inverted_index(docs1)
+print("\n[Slip 1] Inverted Index:")
+for word, postings in sorted(index1.items()):
+    print(f"  '{word}': {postings}")
+print(f"  Query 'computer science' -> {retrieve_documents(index1, 'computer science')}")
+
+# Slip 2
+docs2 = {
+    "doc1": "The quick brown fox jumped over the lazy dog",
+    "doc2": "The lazy dog slept in the sun"
+}
+index2 = build_inverted_index(docs2)
+print("\n[Slip 2] Inverted Index:")
+for word, postings in sorted(index2.items()):
+    print(f"  '{word}': {postings}")
+print(f"  Query 'lazy sun' -> {retrieve_documents(index2, 'lazy sun')}")
+
+# Slip 17
+docs17 = {
+    "doc1": "our class meeting starts soon",
+    "doc2": "my class starts at 6."
+}
+index17 = build_inverted_index(docs17)
+print("\n[Slip 17] Inverted Index:")
+for word, postings in sorted(index17.items()):
+    print(f"  '{word}': {postings}")
+print(f"  Query 'class meeting' -> {retrieve_documents(index17, 'class meeting')}")
+
+
+# ============================================================
+# PRACTICAL 2 — Boolean Retrieval Model
+# ============================================================
+def build_bool_index(docs):
+    index = {}
+    for doc_id, text in docs.items():
+        for word in set(text.lower().replace(".", "").split()):
+            index.setdefault(word, set()).add(doc_id)
+    return index
+
+def boolean_query(index, all_docs, query):
+    tokens = query.lower().split()
+    if "and" in tokens:
+        i = tokens.index("and")
+        return set(index.get(tokens[i-1], [])) & set(index.get(tokens[i+1], []))
+    elif "or" in tokens:
+        i = tokens.index("or")
+        return set(index.get(tokens[i-1], [])) | set(index.get(tokens[i+1], []))
+    elif "not" in tokens:
+        i = tokens.index("not")
+        return set(all_docs) - set(index.get(tokens[i+1], []))
+    return set(index.get(tokens[0], []))
+
+# Slip 3
+docs3 = {"doc1": "The cat chased the dog around the garden.",
+          "doc2": "She was sitting in the garden last night.",
+          "doc3": "I read the book the night before."}
+idx3 = build_bool_index(docs3)
+print(f"\n[Slip 3]  'garden or night'      -> {boolean_query(idx3, docs3.keys(), 'garden or night')}")
+
+# Slip 8
+docs8 = {"doc1": "BSc lectures start at 7.",
+          "doc2": "My lectures are over.",
+          "doc3": "Today is a holiday."}
+idx8 = build_bool_index(docs8)
+print(f"[Slip 8]  'not lectures'          -> {boolean_query(idx8, docs8.keys(), 'not lectures')}")
+
+# Slip 19
+docs19 = {"doc1": "The university exam is scheduled next week.",
+           "doc2": "The university of mumbai has declared the result."}
+idx19 = build_bool_index(docs19)
+print(f"[Slip 19] 'university and mumbai' -> {boolean_query(idx19, docs19.keys(), 'university and mumbai')}")
+
+
+# ============================================================
+# PRACTICAL 3 — Cosine Similarity
+# ============================================================
+import math
+
+def cosine_similarity(text1, text2):
+    w1    = text1.lower().split()
+    w2    = text2.lower().split()
+    vocab = list(set(w1 + w2))
+    v1    = [w1.count(w) for w in vocab]
+    v2    = [w2.count(w) for w in vocab]
+    dot   = sum(a*b for a, b in zip(v1, v2))
+    m1    = math.sqrt(sum(a**2 for a in v1))
+    m2    = math.sqrt(sum(b**2 for b in v2))
+    return dot / (m1 * m2) if m1 and m2 else 0.0
+
+query_cos = "gold silver truck"
+doc_cos   = "shipment of gold damaged in a gold fire"
+print(f"\n[Slip 6/15]")
+print(f"  Query   : '{query_cos}'")
+print(f"  Document: '{doc_cos}'")
+print(f"  Cosine Similarity = {round(cosine_similarity(query_cos, doc_cos), 4)}")
+
+
+# ============================================================
+# PRACTICAL 4 — TF-IDF + Vector Space Model
+# ============================================================
+def compute_tfidf_cosine(corpus, query):
+    tokenized = [doc.lower().replace(".", "").split() for doc in corpus]
+    vocab = list(set(w for doc in tokenized for w in doc))
+    N = len(corpus)
+    def tf(word, doc): return doc.count(word) / len(doc)
+    def idf(word): return math.log(N / (sum(1 for d in tokenized if word in d) + 1)) + 1
+    tfidf  = [{w: tf(w,doc)*idf(w) for w in vocab} for doc in tokenized]
+    q_tok  = query.lower().split()
+    q_vec  = {w: tf(w,q_tok)*idf(w) for w in vocab}
+    def cos(v1, v2):
+        dot = sum(v1.get(w,0)*v2.get(w,0) for w in vocab)
+        m1  = math.sqrt(sum(x**2 for x in v1.values()))
+        m2  = math.sqrt(sum(x**2 for x in v2.values()))
+        return dot/(m1*m2) if m1 and m2 else 0.0
+    print(f"\n  Query: '{query}'")
+    for i, doc in enumerate(corpus):
+        print(f"  Doc {i+1} similarity: {round(cos(tfidf[i], q_vec), 4)}  | {doc[:50]}...")
+
+corpus_9 = [
+    "Document about python programming language and data analysis.",
+    "Document discussing machine learning algorithms and programming techniques.",
+    "Overview of natural language processing and its applications."
+]
+print("[Slip 9/15]")
+compute_tfidf_cosine(corpus_9, "python programming")
+
+corpus_18 = [
+    "The sun is the star at the center of the solar system.",
+    "She wore a beautiful dress to the party last night.",
+    "The book on the table caught my attention immediately."
+]
+print("\n[Slip 18]")
+compute_tfidf_cosine(corpus_18, "solar system")
+
+
+# ============================================================
+# PRACTICAL 5 — Edit Distance (Levenshtein)
+#=============================================================
+def edit_distance(s1, s2):
+    m, n = len(s1), len(s2)
+    dp = [[0]*(n+1) for _ in range(m+1)]
+    for i in range(m+1): dp[i][0] = i
+    for j in range(n+1): dp[0][j] = j
+    for i in range(1, m+1):
+        for j in range(1, n+1):
+            if s1[i-1] == s2[j-1]:
+                dp[i][j] = dp[i-1][j-1]
+            else:
+                dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])
+    return dp[m][n]
+
+print(f"\n[Slip 3] Edit distance 'nature' vs 'creature': {edit_distance('nature','creature')}")
+
+# Spelling correction module
+def spell_correct(word, vocab):
+    return min(vocab, key=lambda w: edit_distance(word, w))
+
+vocab_spell = ["nature", "creature", "feature", "lecture", "future"]
+test        = "creture"
+print(f"  Spelling correction: '{test}' -> '{spell_correct(test, vocab_spell)}'")
+
+
+# ============================================================
+# PRACTICAL 6 — Precision, Recall, F-Measure
+# ============================================================
+def prf_metrics(tp, fp, fn):
+    precision = tp/(tp+fp) if (tp+fp) else 0
+    recall    = tp/(tp+fn) if (tp+fn) else 0
+    f_score   = 2*precision*recall/(precision+recall) if (precision+recall) else 0
+    return round(precision,4), round(recall,4), round(f_score,4)
+
+p,r,f = prf_metrics(60, 30, 20)
+print(f"\n[Slip 2/10/12] TP=60, FP=30, FN=20")
+print(f"  Precision = {p} | Recall = {r} | F-Score = {f}")
+
+p2,r2,f2 = prf_metrics(20, 10, 30)
+print(f"\n[Slip 13] TP=20, FP=10, FN=30")
+print(f"  Precision = {p2} | Recall = {r2} | F-Score = {f2}")
+
+
+# ============================================================
+# PRACTICAL 7 — PageRank Algorithm
+# ============================================================
+def pagerank(graph, d=0.85, iterations=10):
+    N    = len(graph)
+    rank = {p: 1/N for p in graph}
+    for _ in range(iterations):
+        new_rank = {}
+        for page in graph:
+            s = sum(rank[node]/len(graph[node])
+                    for node in graph
+                    if page in graph[node] and graph[node])
+            new_rank[page] = (1-d)/N + d*s
+        rank = new_rank
+    return rank
+
+# Slip 5/13/19
+graph1 = {"A":["B","C","D"], "B":["C","E"], "C":["A","D"], "D":[], "E":[]}
+print("\n[Slip 5/13/19]  A->B,C,D | B->C,E | C->A,D | D,E: dangling")
+for page, score in pagerank(graph1).items():
+    print(f"  Page {page}: {round(score,4)}")
+
+# Slip 14
+graph2 = {"A":["B","C"], "B":["C","D"], "C":["A","D"], "D":["B"]}
+print("\n[Slip 14]  A->B,C | B->C,D | C->A,D | D->B")
+for page, score in pagerank(graph2).items():
+    print(f"  Page {page}: {round(score,4)}")
+
+
+# ============================================================
+# PRACTICAL 8 — Naive Bayes Classification
+# ============================================================
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.svm import LinearSVC
+from sklearn.metrics import classification_report
+
+# Synthetic training data (4 categories)
+train_docs = [
+    # alt.atheism (0)
+    "There is no god, atheism is rational thinking",
+    "Secular humanism rejects religious beliefs and superstition",
+    "Atheists do not believe in any god or supernatural being",
+    # comp.graphics (1)
+    "Computer graphics rendering and 3D image processing",
+    "OpenGL and DirectX are used for graphics programming",
+    "Image segmentation and pixel processing in computer vision",
+    # sci.med (2)
+    "Medical science studies human health and disease treatment",
+    "Flu symptoms include fever cough and body pain",
+    "Clinical trials test new drugs for patient safety",
+    # soc.religion.christian (3)
+    "Christianity is based on the teachings of Jesus Christ",
+    "Church prayer and faith are central to Christian life",
+    "The Bible is the holy scripture of Christian religion",
+]
+train_labels = [0,0,0, 1,1,1, 2,2,2, 3,3,3]
+
+test_docs = [
+    "god does not exist secular rational",       # atheism
+    "3D rendering pipeline graphics shaders",     # graphics
+    "patient diagnosis treatment medicine",       # sci.med
+    "Jesus Christ faith church prayer",           # christian
+]
+test_labels = [0, 1, 2, 3]
+cat_names   = ['alt.atheism','comp.graphics','sci.med','soc.religion.christian']
+vec = TfidfVectorizer()
+X_train = vec.fit_transform(train_docs)
+X_test  = vec.transform(test_docs)
+# Naive Bayes
+nb = MultinomialNB()
+nb.fit(X_train, train_labels)
+nb_pred = nb.predict(X_test)
+print("\nNaive Bayes Predictions:")
+for doc, pred in zip(test_docs, nb_pred):
+    print(f"  '{doc[:45]}...' -> {cat_names[pred]}")
+print("\nNaive Bayes Classification Report:")
+print(classification_report(test_labels, nb_pred, target_names=cat_names))
+# ============================================================
+# PRACTICAL 9 — SVM Classification
+# ============================================================
+svm = LinearSVC(max_iter=1000)
+svm.fit(X_train, train_labels)
+svm_pred = svm.predict(X_test)
+print("\nSVM Predictions:")
+for doc, pred in zip(test_docs, svm_pred):
+    print(f"  '{doc[:45]}...' -> {cat_names[pred]}")
+print("\nSVM Classification Report:")
+print(classification_report(test_labels, svm_pred, target_names=cat_names))
+# ============================================================
+# PRACTICAL 10 — K-Means Clustering
+# ============================================================
+from sklearn.cluster import KMeans
+docs_cluster = [
+    "Machine learning is the study of computer algorithms that improve through experience.",
+    "Deep learning is a subset of machine learning.",
+    "Natural language processing is a field of artificial intelligence.",
+    "Computer vision is a field of study that enables computers to interpret the visual world.",
+    "Reinforcement learning is a machine learning algorithm.",
+    "Information retrieval is the process of obtaining information from a collection.",
+    "Text mining is the process of deriving high-quality information from text.",
+    "Data clustering is the task of dividing a set of objects into groups.",
+    "Hierarchical clustering builds a tree of clusters.",
+    "K-means clustering is a method of vector quantization."
+]
+vec_km = TfidfVectorizer(stop_words='english')
+X_km   = vec_km.fit_transform(docs_cluster)
+km     = KMeans(n_clusters=3, random_state=42, n_init=10)
+km.fit(X_km)
+
+print("\nClustering Results (3 clusters):")
+for i, doc in enumerate(docs_cluster):
+    print(f"  Cluster {km.labels_[i]+1}: {doc[:65]}...")
+
+# ============================================================
+# PRACTICAL 11 — Evaluation Metrics (sklearn)
+# ============================================================
+from sklearn.metrics import (precision_score, recall_score,
+                             f1_score, average_precision_score)
+y_true   = [0, 1, 1, 0, 1]
+y_scores = [0.1, 0.8, 0.6, 0.3, 0.9]
+y_pred   = [1 if s >= 0.5 else 0 for s in y_scores]
+
+print(f"\n  y_true   : {y_true}")
+print(f"  y_scores : {y_scores}")
+print(f"  y_pred   : {y_pred}")
+print(f"\n  Precision        : {round(precision_score(y_true, y_pred), 4)}")
+print(f"  Recall           : {round(recall_score(y_true, y_pred), 4)}")
+print(f"  F1-Score         : {round(f1_score(y_true, y_pred), 4)}")
+print(f"  Average Precision: {round(average_precision_score(y_true, y_scores), 4)}")
+# ============================================================
+# PRACTICAL 12 — Extractive Text Summarization
+# ============================================================
+import re
+from collections import Counter
+def extractive_summarize(text, num_sentences=2):
+    sentences  = re.split(r'(?<=[.!?])\s+', text.strip())
+    words      = re.findall(r'\w+', text.lower())
+    stop_words = {'the','a','an','is','in','of','and','to','for','it','on',
+                  'are','was','were','that','this','at','by','as','or','with'}
+    freq = Counter(w for w in words if w not in stop_words)
+    scores = {i: sum(freq.get(w, 0) for w in re.findall(r'\w+', s.lower())
+                     if w not in stop_words)
+              for i, s in enumerate(sentences)}
+    top = sorted(sorted(scores, key=scores.get, reverse=True)[:num_sentences])
+    return ' '.join(sentences[i] for i in top)
+text_nlp = """Natural language processing (NLP) is a field of computer science,
+artificial intelligence, and computational linguistics concerned with interactions
+between computers and human languages. NLP is related to human-computer interaction.
+Many challenges in NLP involve language understanding, generation, and machine learning.
+Text summarization is the process of distilling the most important information from a
+source to produce an abridged version. Automatic summarization is needed to address
+the ever-growing amount of text data available online to help discover relevant
+information and consume vast text data more efficiently."""
+
+print("\nOriginal text snippet:")
+print(" ", text_nlp[:120].strip(), "...")
+print("\nExtracted Summary:")
+print(" ", extractive_summarize(text_nlp))
+# ============================================================
+# PRACTICAL 13 — Question Answering System
+# ============================================================
+def qa_system(corpus, question):
+    stop    = {'which','what','is','the','of','in','a','an','are','who','how'}
+    q_words = set(question.lower().replace("?","").split()) - stop
+    best_sent, best_score = "", 0
+    for sentence in corpus:
+        score = len(q_words & set(sentence.lower().split()))
+        if score > best_score:
+            best_score, best_sent = score, sentence
+    return best_sent or "No answer found."
+corpus_india = [
+    "India has the second-largest population in the world.",
+    "It is surrounded by oceans: Bay Of Bengal in the east, Arabian Sea in the west and Indian Ocean in the south.",
+    "Tiger is the national animal of India.",
+    "Peacock is the national bird of India.",
+    "Mango is the national fruit of India."
+]
+questions = [
+    "Which is the national bird of India?",
+    "Which is the national animal of India?",
+    "Which is the national fruit of India?"
+]
+for q in questions:
+    print(f"\n  Q: {q}")
+    print(f"  A: {qa_system(corpus_india, q)}")
+# ============================================================
+# PRACTICAL 14 — Web Crawler (with robots.txt & Crawl Delay)
+# ============================================================
+import urllib.request
+import urllib.robotparser
+import urllib.parse
+import time
+import re as regex
+def can_crawl(url, user_agent="MyCrawler"):
+    """Check robots.txt before crawling"""
+    try:
+        parsed     = urllib.parse.urlparse(url)
+        robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+        rp = urllib.robotparser.RobotFileParser()
+        rp.set_url(robots_url)
+        rp.read()
+        return rp.can_fetch(user_agent, url)
+    except:
+        return True  # Allow if robots.txt not found
+def crawl(start_url, max_pages=3, delay=1):
+    Crawl pages: robots.txt check, text extraction, link following, crawl delay
+    visited  = set()
+    to_visit = [start_url]
+    index    = {}
+    while to_visit and len(visited) < max_pages:
+        url = to_visit.pop(0)
+        if url in visited:
+            continue
+        if not can_crawl(url):
+            print(f"  [Blocked by robots.txt]: {url}")
+            continue
+        try:
+            print(f"  Crawling: {url}")
+            req      = urllib.request.Request(url, headers={"User-Agent":"MyCrawler"})
+            response = urllib.request.urlopen(req, timeout=5)
+            html     = response.read().decode('utf-8', errors='ignore')
+            text     = regex.sub(r'<[^>]+>', ' ', html)    # strip HTML
+            text     = regex.sub(r'\s+', ' ', text).strip()
+            index[url] = text[:300]
+            visited.add(url)
+            links = regex.findall(r'href=["\'](https?://[^"\']+)["\']', html)
+            to_visit += [l for l in links if l not in visited]
+            time.sleep(delay)          # Polite crawl delay
+        except Exception as e:
+            print(f"  Error: {e}")
+    return index
+print("\n  Web Crawler Features:")
+print("  1. robots.txt compliance  -> can_crawl() checks before fetching")
+print("  2. Crawl delay            -> time.sleep(delay) between requests")
+print("  3. Dynamic link extraction-> regex finds all href links in HTML")
+print("  4. Plain-text indexing    -> HTML tags stripped, text stored")
+print("\n  Usage:")
+print("    index = crawl('https://example.com', max_pages=3, delay=1)")
+print("    for url, content in index.items():")
+print("        print(url, '->', content[:100])")
+index = crawl("https://example.com", max_pages=2, delay=1)
+print("\n" + "=" * 60)
+print("  ALL 14 PRACTICALS COMPLETE  ")
+print("=" * 60)

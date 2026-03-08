@@ -1,0 +1,15 @@
+SVM
+____________________________________________________________________________________________________________
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn import svm
+texts = ["good movie", "great acting", "bad movie", "terrible film"]
+labels = ["positive", "positive", "negative", "negative"]
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(texts)
+model = svm.SVC()
+model.fit(X, labels)
+test_text = ["bad film"]
+test_vector = vectorizer.transform(test_text)
+prediction = model.predict(test_vector)
+print("Test Sentence:", test_text[0])
+print("Predicted Sentiment:", prediction[0])

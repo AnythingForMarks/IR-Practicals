@@ -1,0 +1,73 @@
+TF-IDF
+____________________________________________________________________________________________________________
+TF-IDF Vector Space Model-python programming
+____________________________________________________________________________________________________________
+from sklearn.feature_extraction.text import TfidfVectorizer
+# Documents
+docs = [
+"Document about python programming language and data analysis",
+"Document discussing machine learning algorithms and programming techniques",
+"Overview of natural language processing and its applications"
+] 
+# Query
+query = "python programming"
+# Create TF-IDF Vectorizer
+vectorizer = TfidfVectorizer()
+# Combine documents and query
+tfidf_matrix = vectorizer.fit_transform(docs + [query])
+# Print feature names (words used in TF-IDF)
+print("Terms:", vectorizer.get_feature_names_out())
+print("\nTF-IDF Matrix:")
+print(tfidf_matrix.toarray())
+print("\nRows represent: Document1, Document2, Document3, Query")
+____________________________________________________________________________________________________________
+TF-IDF-Python  Programming
+____________________________________________________________________________________________________________
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+# Documents
+docs = [
+"python programming language",
+"machine learning programming",
+"natural language processing"
+]
+
+# Create TF-IDF vectorizer
+vectorizer = TfidfVectorizer()
+
+# Generate TF-IDF matrix
+X = vectorizer.fit_transform(docs)
+
+print("Documents:")
+for i, d in enumerate(docs):
+    print(f"Doc {i+1}: {d}")
+
+print("\nTerms:", vectorizer.get_feature_names_out())
+
+print("\nTF-IDF Matrix:")
+print(X.toarray())
+____________________________________________________________________________________________________________
+TF-IDF-Solar System
+____________________________________________________________________________________________________________
+from sklearn.feature_extraction.text import TfidfVectorizer
+# Documents
+docs = [
+"The sun is the star at the center of the solar system",
+"She wore a beautiful dress to the party",
+"The book on the table caught my attention"
+]
+# Query
+query = "solar system"
+# Create TF-IDF vectorizer
+vectorizer = TfidfVectorizer()
+# Generate TF-IDF matrix for documents + query
+tfidf_matrix = vectorizer.fit_transform(docs + [query])
+print("Documents:")
+for i, d in enumerate(docs):
+    print(f"Doc {i+1}: {d}")
+print("\nQuery:", query)
+print("\nTerms:", vectorizer.get_feature_names_out())
+print("\nTF-IDF Matrix:")
+print(tfidf_matrix.toarray())
+print("\nRows represent: Document1, Document2, Document3, Query")
+_____________________________________________________________________________

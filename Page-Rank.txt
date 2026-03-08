@@ -1,0 +1,75 @@
+Page-Rank
+____________________________________________________________________________________________________________
+def pagerank(graph, d=0.85, iterations=20):
+    N = len(graph)
+    rank = {node: 1/N for node in graph}
+    for _ in range(iterations):
+        new_rank = {}
+        for page in graph:
+            s = 0
+            for node in graph:
+                if page in graph[node]:
+                    s += rank[node] / len(graph[node])
+            new_rank[page] = (1-d)/N + d*s
+        rank = new_rank
+    return rank
+graph = {
+"A": ["B","C","D"],
+"B": ["C","E"],
+"C": ["A","D"],
+"D": [],
+"E": []
+}
+result = pagerank(graph)
+print("PageRank Scores")
+for page, score in result.items():
+    print(page, ":", round(score,4))
+____________________________________________________________________________________________________________
+def pagerank(graph, d=0.85, iterations=20):
+    N = len(graph)
+    rank = {node: 1/N for node in graph}
+    for _ in range(iterations):
+        new_rank = {}
+        for page in graph:
+            s = 0
+            for node in graph:
+                if page in graph[node]:
+                    s += rank[node] / len(graph[node])
+            new_rank[page] = (1-d)/N + d*s
+        rank = new_rank
+    return rank
+graph = {
+"A":["B","C"],
+"B":["C","D"],
+"C":["A","D"],
+"D":["B"]
+}
+result = pagerank(graph)
+print("PageRank Scores")
+for page, score in result.items():
+    print(page, ":", round(score,4))
+____________________________________________________________________________________________________________
+def pagerank(graph, d=0.85, iterations=20):
+    N = len(graph)
+    rank = {node: 1/N for node in graph}
+    for _ in range(iterations):
+        new_rank = {}
+        for page in graph:
+            s = 0
+            for node in graph:
+                if page in graph[node]:
+                    s += rank[node] / len(graph[node])
+            new_rank[page] = (1-d)/N + d*s
+        rank = new_rank
+    return rank
+graph = {
+"A": ["B","C","D"],
+"B": ["C","E"],
+"C": ["A","D"],
+"D": [],
+"E": []
+}
+result = pagerank(graph)
+print("PageRank Scores")
+for page, score in result.items():
+    print(page, ":", round(score,4))

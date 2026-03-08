@@ -1,0 +1,29 @@
+Distance
+____________________________________________________________________________________________________________
+Edit Distance
+____________________________________________________________________________________________________________
+def edit_distance(a, b):
+    m = len(a)
+    n = len(b)
+    # Create DP table
+    dp = [[0]*(n+1) for _ in range(m+1)]
+    for i in range(m+1):
+        for j in range(n+1):
+            if i == 0:
+                dp[i][j] = j        
+            elif j == 0:
+                dp[i][j] = i        
+            elif a[i-1] == b[j-1]:
+                dp[i][j] = dp[i-1][j-1]
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i-1][j],     # Deletion
+                    dp[i][j-1],     # Insertion
+                    dp[i-1][j-1]    # Substitution
+                )
+    return dp[m][n]
+word1 = "nature"
+word2 = "creature"
+print("Word 1:", word1)
+print("Word 2:", word2)
+print("\nEdit Distance:", edit_distance(word1, word2))

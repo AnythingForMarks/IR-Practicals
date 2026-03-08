@@ -1,0 +1,32 @@
+Web
+____________________________________________________________________________________________________________
+import requests
+from bs4 import BeautifulSoup
+url = "https://example.com"
+response = requests.get(url, verify=False)
+soup = BeautifulSoup(response.text, "html.parser")
+print("Page Title:", soup.title.string)
+print("\nLinks found on the page:")
+for i, link in enumerate(soup.find_all("a", href=True), 1):
+    print(i, ":", link["href"])
+____________________________________________________________________________________________________________
+import requests
+from bs4 import BeautifulSoup
+import time
+from urllib.parse import urlparse
+url = "https://example.com"
+parsed = urlparse(url)
+robots = parsed.scheme + "://" + parsed.netloc + "/robots.txt"
+print("Robots.txt URL:", robots)
+try:
+    r = requests.get(robots, verify=False)
+    print("Robots.txt content:")
+    print(r.text)
+except:
+    print("robots.txt not accessible")
+response = requests.get(url, verify=False)
+soup = BeautifulSoup(response.text, "html.parser")
+print("\nLinks found:")
+for i, link in enumerate(soup.find_all("a", href=True), 1):
+    print(i, ":", link["href"])
+    time.sleep(1)

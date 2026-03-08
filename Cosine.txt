@@ -1,0 +1,41 @@
+Cosine
+____________________________________________________________________________________________________________
+Cosine Similarity-gold silver truck
+____________________________________________________________________________________________________________
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+query = "gold silver truck"
+document = "shipment of gold damaged in a gold fire"
+# Create TF-IDF vectorizer
+vectorizer = TfidfVectorizer()
+# Convert query and document to TF-IDF vectors
+tfidf_matrix = vectorizer.fit_transform([query, document])
+# Compute cosine similarity
+similarity = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])
+print("Query:", query)
+print("Document:", document)
+print("\nCosine Similarity between query and document:")
+print(similarity[0][0])
+____________________________________________________________________________________________________________
+Cosine Similarity-Python Programming
+____________________________________________________________________________________________________________
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+# Documents
+docs = [
+"Document about python programming language and data analysis",
+"Document discussing machine learning algorithms and programming techniques",
+"Overview of natural language processing and its applications"
+]
+# Query
+query = "python programming"
+# TF-IDF Vectorizer
+vectorizer = TfidfVectorizer()
+# Convert documents + query to TF-IDF vectors
+tfidf = vectorizer.fit_transform(docs + [query])
+# Compute cosine similarity
+sim = cosine_similarity(tfidf[-1], tfidf[:-1])
+print("Cosine similarity with each document:")
+for i, score in enumerate(sim[0]):
+    print(f"Document {i+1} :", score)
+_______________________________________

@@ -1,0 +1,34 @@
+Precision
+____________________________________________________________________________________________________________
+Precision, Recall, F-measure
+____________________________________________________________________________________________________________
+TP = 60
+FP = 30
+FN = 20
+precision = TP / (TP + FP)
+recall = TP / (TP + FN)
+fscore = 2 * (precision * recall) / (precision + recall)
+print("Precision:", round(precision, 4))
+print("Recall:", round(recall, 4))
+print("F-score:", round(fscore, 4))
+____________________________________________________________________________________________________________
+Precision Recall F-measure
+____________________________________________________________________________________________________________
+TP = 60
+FP = 30
+FN = 20
+precision = TP/(TP+FP)
+recall = TP/(TP+FN)
+f1 = 2*(precision*recall)/(precision+recall)
+print("Precision:", precision)
+print("Recall:", recall)
+print("F1:", f1)
+____________________________________________________________________________________________________________
+Average Precision (evaluation toolkit)
+____________________________________________________________________________________________________________
+from sklearn.metrics import average_precision_score
+y_true = [0,1,1,0,1]
+y_scores = [0.1,0.8,0.6,0.3,0.9]
+ap = average_precision_score(y_true,y_scores)
+print("Average Precision:", ap)
+____________________________________

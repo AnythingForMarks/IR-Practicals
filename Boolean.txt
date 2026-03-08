@@ -1,0 +1,53 @@
+Boolean
+____________________________________________________________________________________________________________
+Boolean Retrieval ("garden OR night")
+____________________________________________________________________________________________________________
+docs = {
+1:"The cat chased the dog around the garden",
+2:"She was sitting in the garden last night",
+3:"I read the book the night before"
+}
+index = {}
+for doc_id, text in docs.items():
+    for word in text.lower().split():
+        index.setdefault(word,set()).add(doc_id)
+print("Inverted Index:", index)
+result = index.get("garden",set()) | index.get("night",set())
+print("Documents matching 'garden OR night':")
+for r in result:
+    print("Doc",r,":",docs[r])
+____________________________________________________________________________________________________________
+Boolean Retrieval ("NOT lectures")
+____________________________________________________________________________________________________________
+docs = {
+1:"BSc lectures start at 7",
+2:"My lectures are over",
+3:"Today is a holiday"
+}
+index = {}
+for doc_id,text in docs.items():
+    for word in text.lower().split():
+        index.setdefault(word,set()).add(doc_id)
+all_docs = set(docs.keys())
+result = all_docs - index.get("lectures",set())
+print("Documents matching NOT lectures:")
+for r in result:
+    print("Doc",r,":",docs[r])
+____________________________________________________________________________________________________________
+Boolean Retrieval ("university AND mumbai")
+____________________________________________________________________________________________________________
+docs = {
+1: "The university exam is scheduled next week",
+2: "The university of mumbai has declared the result"
+}
+# Build inverted index
+index = {}
+for doc_id, text in docs.items():
+    for word in text.lower().split():
+        index.setdefault(word, set()).add(doc_id)
+print("Inverted Index:", index)
+# Boolean query: university AND mumbai
+result = index.get("university", set()) & index.get("mumbai", set())
+print("\nDocuments matching 'university AND mumbai':")
+for r in result:
+    print("Doc", r, ":", docs[r])

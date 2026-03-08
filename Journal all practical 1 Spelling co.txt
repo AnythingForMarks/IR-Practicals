@@ -1,0 +1,384 @@
+Journal all practical 1 Spelling correction
+------------------------------------------------------------------------------------------------------------def iterative_levenshtein(s, t):
+    rows = len(s) + 1
+    cols = len(t) + 1
+    dist = [[0 for _ in range(cols)] for _ in range(rows)]
+
+    for i in range(rows):
+        dist[i][0] = i
+
+    for j in range(cols):
+        dist[0][j] = j
+
+    for row in range(1, rows):
+        for col in range(1, cols):
+            if s[row - 1] == t[col - 1]:
+                dist[row][col] = dist[row - 1][col - 1]
+            else:
+                dist[row][col] = min(
+                    dist[row - 1][col] + 1,
+                    dist[row][col - 1] + 1,
+                    dist[row - 1][col - 1] + 1
+                )
+
+    for r in range(rows):
+        print(dist[r])
+
+    return dist[rows - 1][cols - 1]
+
+
+s1 = input("Enter the string 1: ")
+s2 = input("Enter the string 2: ")
+
+print("The Edit distance between", s1, "and", s2, "is",
+      iterative_levenshtein(s1, s2))
+------------------------------------------------------------------------------------------------------------practical 2 Document indexing retrieval
+------------------------------------------------------------------------------------------------------------
+
+document1 = "The quick brown fox jumped over the lazy dog"
+document2 = "The lazy dog slept quick in the sun"
+document3 = "The lazy fox jumped over the dog"
+
+tokens1 = document1.lower().split()
+tokens2 = document2.lower().split()
+tokens3 = document3.lower().split()
+
+terms = list(set(tokens1 + tokens2 + tokens3))
+
+inverted_index = {}
+
+for term in terms:
+    docs = []
+    if term in tokens1:
+        docs.append("Document1")
+    if term in tokens2:
+        docs.append("Document2")
+    if term in tokens3:
+        docs.append("Document3")
+    inverted_index[term] = docs
+
+for term, docs in inverted_index.items():
+    print(term, "->", ", ".join(docs))
+
+query = "quick dog"
+print("The query is:", query)
+
+query_tokens = query.split()
+
+result_sets = []
+
+for token in query_tokens:
+    if token in inverted_index:
+        result_sets.append(set(inverted_index[token]))
+
+result = list(set.intersection(*result_sets))
+
+print("----- After intersection the documents returned are -----")
+print(result)
+------------------------------------------------------------------------------------------------------------
+practical 3 Evaluaton metrics 
+------------------------------------------------------------------------------------------------------------
+def cal_metrics(retrieved_set, relevant_set):
+
+    tp = len(retrieved_set.intersection(relevant_set))
+    fp = len(retrieved_set.difference(relevant_set))
+    fn = len(relevant_set.difference(retrieved_set))
+
+    print("True positive :", tp, "\n", "False positive :", fp, "\n", "False negative :", fn)
+
+    precision = tp / (tp + fp)
+    recall = tp / (tp + fn)
+
+    F_measure = (2 * precision * recall) / (precision + recall)
+
+    return precision, recall, F_measure
+
+
+retrieved_set = set(["doc1", "doc2", "doc3"])
+relevant_set = set(["doc1", "doc4"])
+
+p, r, F = cal_metrics(retrieved_set, relevant_set)
+
+print("Precision :", p)
+print("Recall :", r)
+print("F-measure :", F)
+------------------------------------------------------------------------------------------------------------
+practical 4 Retrieval model
+------------------------------------------------------------------------------------------------------------
+A)
+import numpy as np
+
+plays = {
+"antony and cleopatra": "antony is there brutus is caeser is with cleopatra mercy worser",
+"julius caeser": "antony is there brutus is caeser is but calpurnia is",
+"the tempest": "mercy worser",
+"hamlet": "caeser and brutus are present with mercy and worser",
+"othello": "caeser is present with mercy and worser",
+"macbeth": "antony is there caeser mercy"
+}
+
+words = ["antony","brutus","caeser","calpurnia","cleopatra","mercy","worser"]
+
+vector_matrix = [[0 for i in range(len(plays))]
+                 for j in range(len(words))]
+
+text_lst = list(plays.values())
+string_lst = []
+
+for i in range(len(words)):
+    for j in range(len(text_lst)):
+        if words[i] in text_lst[j]:
+            vector_matrix[i][j] = 1
+        else:
+            vector_matrix[i][j] = 0
+
+for i in vector_matrix:
+    print(i)
+
+def query_op(query):
+    tokens = query.lower().split()
+    print(tokens)
+
+    for vector in vector_matrix:
+        mystring = ""
+        for digit in vector:
+            mystring += str(digit)
+        string_lst.append(int(mystring,2))
+
+    print(string_lst)
+    return tokens
+
+def or_op():
+    cnt = 0
+    tokens = query_op("antony brutus")
+    for i in range(len(tokens)):
+        for j in range(len(words)):
+            if tokens[i] == words[j]:
+                if cnt == 1:
+                    secondindex = j
+                    cnt = 0
+                    print(bin(string_lst[firstindex] | string_lst[secondindex]))
+                else:
+                    cnt = 1
+                    firstindex = j
+
+def and_op():
+    cnt = 0
+    tokens = query_op("antony mercy")
+    for i in range(len(tokens)):
+        for j in range(len(words)):
+            if tokens[i] == words[j]:
+                if cnt == 1:
+                    secondindex = j
+                    cnt = 0
+                    print(bin(string_lst[firstindex] & string_lst[secondindex]))
+                else:
+                    cnt = 1
+                    firstindex = j
+
+def first_not_op():
+    tokens = query_op("antony")
+    for i in range(len(tokens)):
+        for j in range(len(words)):
+            if tokens[i] == words[j]:
+                masks = 0b111111
+                print(bin(string_lst[j] ^ masks))
+
+or_op()
+and_op()
+first_not_op()
+
+B)
+import nltk
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from nltk.tokenize import word_tokenize
+
+documents = [
+"The quick brown fox jumps over the lazy dog",
+"A brown dog chased the fox",
+"The dog is lazy"
+]
+
+query = "Brown Dog"
+
+nltk.download('punkt')
+
+tokenized_documents = [word_tokenize(doc.lower()) for doc in documents]
+tokenized_query = word_tokenize(query.lower())
+
+preprocessed_documents = [' '.join(doc) for doc in tokenized_documents]
+preprocessed_query = ' '.join(tokenized_query)
+
+tfidf_vectorizer = TfidfVectorizer()
+
+tfidf_matrix = tfidf_vectorizer.fit_transform(preprocessed_documents)
+
+query_vector = tfidf_vectorizer.transform([preprocessed_query])
+
+cosine_sim = cosine_similarity(query_vector, tfidf_matrix)
+
+results = [(documents[i], cosine_sim[0][i]) for i in range(len(documents))]
+
+results.sort(key=lambda x: x[1], reverse=True)
+
+for doc, similarity in results:
+    print(f"Similarity Score: {similarity:.2f}\n{doc}\n")
+------------------------------------------------------------------------------------------------------------
+practical 5 Pagerank
+------------------------------------------------------------------------------------------------------------
+def pagerank():
+    print("Enter the matrix:")
+    A = [[float(x) for x in input().split()] for _ in range(3)]
+
+    rank = [1, 1, 1]
+    itr = int(input("Enter the no. of iterations: "))
+
+    for k in range(itr):
+        print("Iteration:", k+1)
+
+        for r in range(3):
+            s = 0
+            for c in range(3):
+                if A[c][r] == 1:
+                    out = sum(A[c])
+                    s += rank[c] / out
+
+            rank[r] = 0.5 + 0.5 * s
+            print(rank[r], " ")
+
+pagerank()
+------------------------------------------------------------------------------------------------------------
+practical 6 Text cateogorization
+------------------------------------------------------------------------------------------------------------
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.4, random_state=1
+)
+
+gnb = GaussianNB()
+
+gnb.fit(X_train, y_train)
+
+y_pred = gnb.predict(X_test)
+
+print("Accuracy :", accuracy_score(y_test, y_pred) * 100)
+------------------------------------------------------------------------------------------------------------
+practical 7 Advanced topic on information retrieval
+------------------------------------------------------------------------------------------------------------
+A)
+from txtai.embeddings import Embeddings
+from txtai.pipeline import Extractor
+
+embeddings = Embeddings({"path": "sentence-transformers/paraphrase-MiniLM-L6-v2"})
+
+textextractor = Extractor(embeddings, "distilbert-base-cased-distilled-squad")
+
+data = [
+    "Australia is the only country that is also a continent.",
+    "Sydney Opera House is located in Sydney, Australia."
+]
+
+question = "Where is opera house in Australia?"
+
+print(textextractor(question, data))
+
+B)
+import nltk
+nltk.download("punkt")
+nltk.download("stopwords")
+
+from collections import Counter
+from nltk.corpus import stopwords
+from nltk.tokenize import sent_tokenize, word_tokenize
+
+def generate_summary(text, n):
+    sentences = sent_tokenize(text)
+
+    stop_words = set(stopwords.words("english"))
+
+    words = [word.lower() for word in word_tokenize(text)
+             if word.lower() not in stop_words and word.isalnum()]
+
+    word_freq = Counter(words)
+
+    sentence_scores = {}
+
+    for sentence in sentences:
+        sentence_words = [word.lower() for word in word_tokenize(sentence)
+                          if word.lower() in word_freq and word.isalnum()]
+
+        if len(sentence_words) < 20:
+            sentence_score = sum(word_freq[word] for word in sentence_words)
+            sentence_scores[sentence] = sentence_score
+
+    summary_sentences = sorted(sentence_scores,
+                               key=sentence_scores.get,
+                               reverse=True)[:n]
+
+    summary = " ".join(summary_sentences)
+
+    return summary
+
+
+text = """
+Weather is the day-to-day or hour-to-hour change in the atmosphere.
+Weather includes wind lightning, storms, hurricanes, tornadoes (also known as twisters),
+rain, hail, snow, and lots more. Energy from the sun affects the weather too.
+Climate tells us what kinds of weather usually happen in an area at different times of the year.
+Changes in weather can affect our mood and life.
+We wear different clothes and do different things in different weather conditions.
+We choose different foods in different seasons.
+Weather stations around the world measure different parts of weather.
+Ways to measure weather are wind speed, wind direction, temperature and humidity.
+People try to use these measurements to make weather forecasts for the future.
+These people are scientists that are called meteorologists.
+They use computers to build large mathematical models to follow weather trends.
+"""
+
+summary = generate_summary(text, 5)
+
+summary_sentences = summary.split(". ")
+formatted_summary = "\n".join(summary_sentences)
+
+print(formatted_summary)
+------------------------------------------------------------------------------------------------------------
+Practical 8 clustering
+------------------------------------------------------------------------------------------------------------
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+documents = [
+"Football is a popular sport",
+"The team won the match",
+"The government passed a new law",
+"The president gave a speech",
+"The player scored a goal",
+"Election will be held soon"
+]
+
+vectorizer = TfidfVectorizer(stop_words='english')
+X = vectorizer.fit_transform(documents)
+
+k = 2
+
+kmeans = KMeans(n_clusters=k, random_state=42)
+kmeans.fit(X)
+
+print("Clustering Result:")
+
+for i, doc in enumerate(documents):
+    print("Cluster", kmeans.labels_[i], ":", doc)
+
+score = silhouette_score(X, kmeans.labels_)
+print("\nSilhouette Score =", score)

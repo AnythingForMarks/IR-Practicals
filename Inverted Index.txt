@@ -1,0 +1,52 @@
+Inverted Index
+____________________________________________________________________________________________________________
+Inverted Index + Retrieval ("computer science")
+____________________________________________________________________________________________________________
+doc1 = "The computer science students are appearing for practical examination."
+doc2 = "computer science practical examination will start tomorrow."
+docs = [doc1.lower().split(), doc2.lower().split()]
+# Build inverted index
+index = {}
+for i, doc in enumerate(docs):
+    for word in doc:
+        index.setdefault(word, set()).add(i+1)
+print("Inverted Index:")
+for term, postings in index.items():
+    print(term, "->", postings)
+# Query retrieval
+query = ["computer", "science"]
+result = set.intersection(*(index.get(q, set()) for q in query))
+print("\nDocuments containing 'computer science':", result)
+____________________________________________________________________________________________________________
+Inverted Index ("lazy sun")
+____________________________________________________________________________________________________________
+doc1 = "The quick brown fox jumped over the lazy dog"
+doc2 = "The lazy dog slept in the sun"
+docs = [doc1.lower().split(), doc2.lower().split()]
+index = {}
+for i, doc in enumerate(docs):
+    for word in doc:
+        index.setdefault(word, set()).add(i+1)
+print("Inverted Index:")
+print(index)
+query = ["lazy", "sun"]
+result = set.intersection(*(index.get(q, set()) for q in query))
+print("Documents containing 'lazy sun':", result)
+____________________________________________________________________________________________________________
+Inverted Index("Class Meeting")
+____________________________________________________________________________________________________________
+# Documents
+doc1 = "our class meeting starts soon"
+doc2 = "my class starts at 6"
+docs = [doc1, doc2]
+# Build inverted index
+index = {}
+for i, doc in enumerate(docs):
+    for word in doc.lower().split():
+        index.setdefault(word, set()).add(i + 1)
+print("Documents:")
+for i, d in enumerate(docs):
+    print(f"Doc {i+1}: {d}")
+print("\nInverted Index:")
+for word in sorted(index):
+    print(word, ":", index[word])

@@ -1,0 +1,39 @@
+Question Answers
+____________________________________________________________________________________________________________
+context = [
+"The Pyramids of Egypt are ancient monuments built as tombs for pharaohs.",
+"They are located near Cairo in Egypt.",
+"The largest pyramid is the Great Pyramid of Giza built for Pharaoh Khufu."
+]
+def answer_question(question):
+    q = question.lower()
+    for line in context:
+        if "built for" in q and "built as tombs" in line.lower():
+            return line
+        if "where" in q and "located" in line.lower():
+            return line
+        if "who built" in q and "khufu" in line.lower():
+            return line
+    return "Answer not found"
+questions = [
+"What were the pyramids built for?",
+"Where are the pyramids located?",
+"Who built the Great Pyramid of Giza?"
+]
+print("Answers:")
+for i, q in enumerate(questions,1):
+    print(f"Q{i}: {q}")
+    print(f"A{i}: {answer_question(q)}")
+____________________________________________________________________________________________________________
+context = [
+"India has the second-largest population in the world.",
+"It is surrounded by oceans from three sides which are Bay Of Bengal in the east, the Arabian Sea in the west and Indian Ocean in the south.",
+"Tiger is the national animal of India.",
+"Peacock is the national bird of India.",
+"Mango is the national fruit of India."
+]
+question = "Which is the national bird of India?"
+print("Question:", question)
+for sentence in context:
+    if "national bird" in sentence.lower():
+        print("Answer:", sentence)
